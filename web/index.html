@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Support Desk Copilot</title>
+  <meta name="description" content="Policy-backed draft replies for human review">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#detail">Skip to ticket details</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">SD</div>
+      <div>
+        <h1>Support Desk Copilot</h1>
+        <small>Policy-backed replies · human approved</small>
+      </div>
+    </div>
+    <span class="mode-badge" id="mode-badge" data-mode="unknown" title="Active backend mode from /api/health">
+      <span class="mode-dot" aria-hidden="true"></span><span id="mode-text">Mode: …</span>
+    </span>
+  </header>
+
+  <!-- Live region: loading / success / error announcements -->
+  <p id="status" class="status-bar" role="status" aria-live="polite" aria-atomic="true"></p>
+
+  <main class="layout">
+    <aside class="sidebar" aria-label="Tickets">
+      <!-- New ticket -->
+      <section class="card" aria-labelledby="new-ticket-title">
+        <div class="card-head"><h2 id="new-ticket-title">New ticket</h2></div>
+        <form id="new-ticket-form" class="card-body" novalidate>
+          <div class="field">
+            <label for="subject">Subject</label>
+            <input id="subject" name="subject" type="text" autocomplete="off" required
+                   minlength="3" maxlength="120" aria-describedby="subject-meta subject-error"
+                   placeholder="e.g. Return request">
+            <div class="field-meta" id="subject-meta"><span>3–120 characters</span><span id="subject-count">0/120</span></div>
+            <div class="field-error" id="subject-error"></div>
+          </div>
+          <div class="field">
+            <label for="message">Customer message</label>
+            <textarea id="message" name="message" rows="4" required minlength="10" maxlength="2000"
+                      aria-describedby="message-meta message-error"
+                      placeholder="Paste the customer's message…"></textarea>
+            <div class="field-meta" id="message-meta"><span>10–2,000 characters</span><span id="message-count">0/2000</span></div>
+            <div class="field-error" id="message-error"></div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="create-btn">Create ticket</button>
+        </form>
+      </section>
+
+      <!-- Queue -->
+      <section class="card" aria-labelledby="queue-title">
+        <div class="card-head">
+          <h2 id="queue-title">Ticket queue</h2>
+          <div class="queue-tools">
+            <label for="status-filter" class="sr-only">Filter by status</label>
+            <select id="status-filter">
+              <option value="">All statuses</option>
+              <option value="new">New</option>
+              <option value="drafted">Drafted</option>
+              <option value="approved">Approved</option>
+              <option value="needs_review">Needs review</option>
+            </select>
+            <button type="button" class="btn btn-ghost btn-sm" id="refresh-btn" aria-label="Refresh queue" title="Refresh queue">↻</button>
+          </div>
+        </div>
+        <div id="queue-state" class="queue-state" hidden></div>
+        <ul id="queue-list" class="queue-list" aria-label="Tickets, newest first"></ul>
+      </section>
+    </aside>
+
+    <!-- Details -->
+    <section class="card detail" id="detail" tabindex="-1" aria-label="Ticket details">
+      <div id="detail-empty" class="detail-empty">
+        <div>
+          <div class="big" aria-hidden="true">🗂️</div>
+          <h2>No ticket selected</h2>
+          <p>Create a ticket or pick one from the queue to review its draft reply.</p>
+        </div>
+      </div>
+
+      <div id="detail-content" hidden>
+        <div class="detail-head">
+          <div>
+            <h2 id="d-subject"></h2>
+            <div class="detail-sub">
+              <span id="d-id"></span><span id="d-revision"></span><span id="d-created"></span><span id="d-updated"></span>
+            </div>
+          </div>
+          <div class="detail-actions">
+            <span id="d-status" class="pill"></span>
+            <button type="button" class="btn btn-primary" id="generate-btn">
+              <span class="btn-icon" aria-hidden="true">⚡</span><span class="btn-label">Generate draft</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3 class="section-title">Customer message</h3>
+          <div id="d-message" class="message-box"></div>
+        </div>
+
+        <div id="generate-error" class="section" hidden>
+          <div class="callout callout-error" role="alert">
+            <strong id="generate-error-title">Generation failed</strong>
+            <p id="generate-error-text"></p>
+          </div>
+        </div>
+
+        <div class="section" id="analysis-section">
+          <h3 class="section-title"><span>AI analysis</span><span id="a-meta" class="tag tag-muted"></span></h3>
+          <div id="analysis-empty" class="callout">
+            <strong>No analysis yet</strong>
+            <p>Click “Generate draft” to retrieve matching policies and get a suggested reply.</p>
+          </div>
+          <div id="analysis-body" hidden>
+            <div class="analysis-grid">
+              <div class="stat"><div class="stat-label">Category</div><div class="stat-value"><span id="a-category" class="tag"></span></div></div>
+              <div class="stat"><div class="stat-label">Recommendation</div><div class="stat-value" id="a-recommendation"></div></div>
+              <div class="stat"><div class="stat-label">Citations</div><div class="stat-value" id="a-citations"></div></div>
+            </div>
+            <dl class="kv">
+              <dt>Summary</dt><dd id="a-summary"></dd>
+              <dt>Reason</dt><dd id="a-reason"></dd>
+            </dl>
+          </div>
+        </div>
+
+        <!-- Review (only in drafted status) -->
+        <div class="section" id="review-section" hidden>
+          <h3 class="section-title">Review</h3>
+
+          <div id="reply-block" hidden>
+            <div class="field">
+              <label for="final-reply">Reply to customer <span class="tag tag-muted">editable</span></label>
+              <textarea id="final-reply" rows="8" maxlength="1500" aria-describedby="final-reply-meta final-reply-error"></textarea>
+              <div class="field-meta" id="final-reply-meta"><span>10–1,500 characters</span><span id="final-reply-count">0/1500</span></div>
+              <div class="field-error" id="final-reply-error"></div>
+            </div>
+            <div class="review-actions">
+              <button type="button" class="btn btn-primary" id="approve-btn">✓ Approve &amp; save reply</button>
+            </div>
+          </div>
+
+          <div id="manual-reason" class="callout callout-warn" hidden>
+            <strong>Manual review recommended</strong>
+            <p id="manual-reason-text"></p>
+          </div>
+
+          <details id="note-details" class="note-details">
+            <summary id="note-summary">Route to manual review instead</summary>
+            <div class="field">
+              <label for="review-note">Reviewer note</label>
+              <textarea id="review-note" rows="3" maxlength="500" aria-describedby="review-note-meta review-note-error"
+                        placeholder="What should the follow-up team check?"></textarea>
+              <div class="field-meta" id="review-note-meta"><span>5–500 characters</span><span id="review-note-count">0/500</span></div>
+              <div class="field-error" id="review-note-error"></div>
+            </div>
+            <div class="review-actions">
+              <button type="button" class="btn btn-warn" id="route-btn">⚑ Route to manual review</button>
+            </div>
+          </details>
+
+          <div id="conflict-box" class="conflict-box" hidden>
+            <div class="callout callout-error" role="alert">
+              <strong>This ticket changed elsewhere</strong>
+              <p>The latest version has been reloaded. Your unsaved text is kept below so you can copy it.</p>
+            </div>
+            <label for="conflict-text" class="sr-only">Your unsaved text</label>
+            <textarea id="conflict-text" rows="4" readonly></textarea>
+            <div class="review-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="copy-conflict-btn">Copy text</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="dismiss-conflict-btn">Dismiss</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Terminal decision (approved / needs_review) -->
+        <div class="section" id="decision-section" hidden>
+          <h3 class="section-title" id="decision-title">Decision</h3>
+          <div id="decision-callout" class="callout">
+            <strong id="decision-heading"></strong>
+            <p id="decision-text"></p>
+          </div>
+        </div>
+
+        <div class="section" id="sources-section" hidden>
+          <h3 class="section-title">Cited policy sources</h3>
+          <div id="sources" class="sources"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

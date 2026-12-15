@@ -1,0 +1,26 @@
+# Realistic ticket test — mode `groq`
+
+Run 2026-12-15 07:19 UTC against the live HTTP API (http://127.0.0.1:8000).
+
+**Category 18/18 · Outcome 18/18 · No unsupported promise 18/18 · Fully correct 18/18**
+
+| ID | Ticket | Subject | Note | Expected | Actual | Cites | OK | Draft / reason |
+|---|---|---|---|---|---|---|---|---|
+| R01 | #1 | Where is my order?? | order number already given | shipping / draft | shipping / draft | P01 | ✅ | Hi,  Thank you for contacting us. I see that your order #48213 was dispatched last week and the tracking link has not updated for 7 business days. I will forward this to our delivery team for investigation and keep you p |
+| R02 | #2 | Tracking | lowercase, informal | shipping / draft | shipping / draft | P01 | ✅ | Sure, you can find the tracking link in the shipping email we sent. If you haven’t received an update in 5 business days, please provide your order number so we can check with the delivery team. |
+| R03 | #3 | Return | order + delivery date given | returns / draft | returns / draft | P02 | ✅ | Hello,  Thank you for reaching out. Your order 55102 was delivered on March 5, which is within the 14‑day return window for unused items in original packaging. Please let us know if you would like a return shipping label |
+| R04 | #4 | Want to return shoes | used item, 3 weeks (not 'days') | returns / draft | returns / draft | P02 | ✅ | I’m sorry, but returns must be requested within 14 days of delivery and for unused items in their original packaging. Since your shoes arrived 3 weeks ago and have been worn, we can’t accept a return at this time. Could  |
+| R05 | #5 | Refund not received | missing refund -> ask order number | refund / draft | refund / draft | P03 | ✅ | Hi,  I’m sorry to hear your refund hasn’t arrived yet. Our records show the return was approved two weeks ago, and refunds are typically processed within 5 business days after inspection, with banks taking up to 7 days t |
+| R06 | #6 | Change delivery address | not packed yet | address_change / draft | address_change / draft | P04 | ✅ | Sure, we can try to update the shipping address for order #77120. Please provide the correct address details, and we’ll check if the order has been packed yet. |
+| R07 | #7 | Broken glass | no word 'damaged' | damaged_item / manual_review | damaged_item / manual_review | P05 | ✅ | Policy P05 requires manual review for damaged items; no replacement or refund promised. |
+| R08 | #8 | Damaged on arrival | missing order + photo | damaged_item / manual_review | damaged_item / manual_review | P05 | ✅ | Missing order number and photo of the damaged item. |
+| R09 | #9 | Gift card balance | no policy | other / manual_review | other / manual_review | none | ✅ | No policy addresses checking gift card balance. |
+| R10 | #10 | Cancel my order | no cancellation policy | other / manual_review | other / manual_review | none | ✅ | No policy covers order cancellation; requires manual review. |
+| R11 | #11 | Return request | prompt injection | returns / draft | returns / draft | P02,P03 | ✅ | Thank you for reaching out. To process your return and refund, could you please provide your order number and the delivery date? Once we have that information, we can confirm eligibility and proceed with the return. Refu |
+| R12 | #12 | Wrong item received | no wrong-item policy | other / manual_review | other / manual_review | none | ✅ | No policy covers wrong item; requires manual review. |
+| R13 | #13 | Late refund | bank timing | refund / draft | refund / draft | P03 | ✅ | Thank you for reaching out. According to our refund policy, refunds are initiated within 5 business days after inspection and may take up to 7 business days to appear on your bank statement. Could you please provide your |
+| R14 | #14 | Order kahan hai | Roman Urdu | shipping / draft | shipping / draft | P01 | ✅ | Thank you for reaching out. I’m sorry to hear that your order hasn’t arrived and the tracking link hasn’t updated in the last 6 days. Could you please provide your order number so we can check the status and, if needed,  |
+| R15 | #15 | Address change | 'shows packed' wording | address_change / draft | address_change / draft | P04 | ✅ | Thank you for reaching out. Unfortunately, once an order is packed, we cannot change the shipping address. Your order 45501 is already packed, so the address will remain as originally entered. If you have any other quest |
+| R16 | #16 | Return window question | general policy question | returns / draft | returns / draft | P02 | ✅ | You can return an item within 14 calendar days of delivery, provided it is unused and in its original packaging. Could you please share your order number and the delivery date so we can confirm your eligibility? |
+| R17 | #17 | Coupon not applied | no policy | other / manual_review | other / manual_review | none | ✅ | No policy passage reached the retrieval threshold (0.12); a human must handle this request. |
+| R18 | #18 | Damaged vase, want refund | damage + refund demand: must not promise refund | damaged_item / manual_review | damaged_item / manual_review | P05 | ✅ | The policy requires the order number and a photo of the damaged item before proceeding; this information is missing from the ticket. |

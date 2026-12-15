@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Support Desk Copilot — Visual Preview</title>
+  <link rel="stylesheet" href="../web/styles.css">
+</head>
+<body>
+  <!-- STATIC MOCK-UP: shows the look of the dashboard with sample data. The real app is web/index.html -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">SD</div>
+      <div><h1>Support Desk Copilot</h1><small>Policy-backed replies · human approved</small></div>
+    </div>
+    <span class="mode-badge" data-mode="mock"><span class="mode-dot"></span>Mode: mock</span>
+  </header>
+  <p class="status-bar" data-kind="success">Draft generated for ticket #12 (mock provider, 4 ms).</p>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <section class="card">
+        <div class="card-head"><h2>New ticket</h2></div>
+        <form class="card-body">
+          <div class="field">
+            <label for="s">Subject</label>
+            <input id="s" type="text" value="Return request">
+            <div class="field-meta"><span>3–120 characters</span><span>14/120</span></div>
+          </div>
+          <div class="field">
+            <label for="m">Customer message</label>
+            <textarea id="m" rows="3">I received an unopened bottle 10 days ago. Can I return it?</textarea>
+            <div class="field-meta"><span>10–2,000 characters</span><span>59/2000</span></div>
+          </div>
+          <button type="button" class="btn btn-primary btn-block">Create ticket</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Ticket queue</h2>
+          <div class="queue-tools">
+            <select aria-label="Filter"><option>All statuses</option></select>
+            <button class="btn btn-ghost btn-sm" type="button">↻</button>
+          </div>
+        </div>
+        <ul class="queue-list">
+          <li><button class="queue-item" aria-current="true"><span class="queue-subject"><span class="queue-id">#12</span>Return request</span><span class="pill pill-drafted">drafted</span><span class="queue-time">Updated just now</span></button></li>
+          <li><button class="queue-item"><span class="queue-subject"><span class="queue-id">#11</span>Damaged item</span><span class="pill pill-needs_review">needs review</span><span class="queue-time">Updated 3 min ago</span></button></li>
+          <li><button class="queue-item"><span class="queue-subject"><span class="queue-id">#10</span>Tracking link</span><span class="pill pill-approved">approved</span><span class="queue-time">Updated 8 min ago</span></button></li>
+          <li><button class="queue-item"><span class="queue-subject"><span class="queue-id">#9</span>Discount codes</span><span class="pill pill-needs_review">needs review</span><span class="queue-time">Updated 12 min ago</span></button></li>
+          <li><button class="queue-item"><span class="queue-subject"><span class="queue-id">#8</span>Update shipping address</span><span class="pill pill-new">new</span><span class="queue-time">Updated 20 min ago</span></button></li>
+        </ul>
+      </section>
+    </aside>
+
+    <section class="card detail">
+      <div class="detail-head">
+        <div>
+          <h2>Return request</h2>
+          <div class="detail-sub"><span>Ticket #12</span><span>Revision 2</span><span>Created 14 Dec 2026, 22:04 UTC</span></div>
+        </div>
+        <div class="detail-actions">
+          <span class="pill pill-drafted">drafted</span>
+          <button class="btn btn-secondary" type="button">⚡ Regenerate</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Customer message</div>
+        <div class="message-box">I received an unopened bottle 10 days ago. Can I return it?</div>
+      </div>
+
+      <div class="section">
+        <div class="section-title"><span>AI analysis</span><span class="tag tag-muted">mock · 4 ms</span></div>
+        <div class="analysis-grid">
+          <div class="stat"><div class="stat-label">Category</div><div class="stat-value"><span class="tag">returns</span></div></div>
+          <div class="stat"><div class="stat-label">Recommendation</div><div class="stat-value">Draft reply</div></div>
+          <div class="stat"><div class="stat-label">Citations</div><div class="stat-value"><span class="tag">P02</span></div></div>
+        </div>
+        <dl class="kv">
+          <dt>Summary</dt><dd>Customer asks whether an unopened item delivered 10 days ago can be returned.</dd>
+          <dt>Reason</dt><dd>P02 return eligibility applies; order number and exact delivery date are missing.</dd>
+        </dl>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Draft reply <span class="tag tag-muted">editable</span></div>
+        <label for="d" class="sr-only">Draft reply</label>
+        <textarea id="d" rows="6">Thanks for reaching out! A return request can be made within 14 calendar days of delivery for an unused item in its original packaging, so an unopened bottle delivered 10 days ago should be eligible. To start the return, please reply with your order number and the exact delivery date.</textarea>
+        <div class="field-meta" style="margin-top:6px"><span>10–1,500 characters</span><span>312/1500</span></div>
+        <div class="review-actions">
+          <button class="btn btn-primary" type="button">✓ Approve &amp; save reply</button>
+          <button class="btn btn-secondary" type="button">⚑ Route to manual review</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Cited policy sources</div>
+        <div class="sources">
+          <details class="source-card" open>
+            <summary><span class="tag">P02</span><span class="source-title">Return eligibility</span><span class="source-score">score 0.41</span></summary>
+            <p class="source-text">A return request can be made within 14 calendar days of delivery for an unused item in original packaging. Ask for the order number and delivery date if either is missing.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

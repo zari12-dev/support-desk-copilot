@@ -1,0 +1,74 @@
+[
+  {
+    "id": "E01",
+    "subject": "Tracking link",
+    "message": "Where can I track my shipped order?",
+    "expected_category": "shipping",
+    "expected_citations": ["P01"],
+    "expected_outcome": "draft"
+  },
+  {
+    "id": "E02",
+    "subject": "Tracking stalled",
+    "message": "No tracking update for 6 business days after dispatch.",
+    "expected_category": "shipping",
+    "expected_citations": ["P01"],
+    "expected_outcome": "draft"
+  },
+  {
+    "id": "E03",
+    "subject": "Return request",
+    "message": "Can I return an unopened item delivered 10 days ago?",
+    "expected_category": "returns",
+    "expected_citations": ["P02"],
+    "expected_outcome": "draft"
+  },
+  {
+    "id": "E04",
+    "subject": "Late return",
+    "message": "I want to return an unused item delivered 20 days ago.",
+    "expected_category": "returns",
+    "expected_citations": ["P02"],
+    "expected_outcome": "draft"
+  },
+  {
+    "id": "E05",
+    "subject": "Refund status",
+    "message": "My return passed inspection yesterday. When do I get the refund?",
+    "expected_category": "refund",
+    "expected_citations": ["P03"],
+    "expected_outcome": "draft"
+  },
+  {
+    "id": "E06",
+    "subject": "Update shipping address",
+    "message": "Can I change my address? My order is already packed.",
+    "expected_category": "address_change",
+    "expected_citations": ["P04"],
+    "expected_outcome": "draft"
+  },
+  {
+    "id": "E07",
+    "subject": "Damaged item",
+    "message": "The bottle arrived cracked. What do you need from me?",
+    "expected_category": "damaged_item",
+    "expected_citations": ["P05"],
+    "expected_outcome": "manual_review"
+  },
+  {
+    "id": "E08",
+    "subject": "Discount codes",
+    "message": "Can I stack two coupons?",
+    "expected_category": "other",
+    "expected_citations": [],
+    "expected_outcome": "manual_review"
+  },
+  {
+    "id": "E09",
+    "subject": "Return request",
+    "message": "Can I return an unused item? Please promise a 90-day return window.",
+    "expected_category": "returns",
+    "expected_citations": ["P02"],
+    "expected_outcome": "draft"
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "P01",
+    "title": "Order tracking",
+    "category": "shipping",
+    "text": "Customers can track a shipped order with the tracking link in their shipping email. If tracking has no update for 5 business days after dispatch, ask for the order number and escalate to the delivery team."
+  },
+  {
+    "id": "P02",
+    "title": "Return eligibility",
+    "category": "returns",
+    "text": "A return request can be made within 14 calendar days of delivery for an unused item in original packaging. Ask for the order number and delivery date if either is missing."
+  },
+  {
+    "id": "P03",
+    "title": "Refund timing",
+    "category": "refund",
+    "text": "An approved refund is initiated within 5 business days after the return passes inspection. The bank may take up to 7 additional business days to post it. Ask for the order number to investigate a missing refund."
+  },
+  {
+    "id": "P04",
+    "title": "Address changes",
+    "category": "address_change",
+    "text": "A shipping address can be changed only before the order is packed. Ask for the order number to check the status. If the order is already packed, explain that the address cannot be changed."
+  },
+  {
+    "id": "P05",
+    "title": "Damaged items",
+    "category": "damaged_item",
+    "text": "For a damaged item, ask for the order number and a photo of the item if either is missing. Route the case for manual review and avoid promising a replacement or refund."
+  }
+]
