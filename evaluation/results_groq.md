@@ -1,6 +1,6 @@
 # Evaluation results — mode: `groq`
 
-* Run at: 2026-12-15 07:16 UTC
+* Run at: 2026-12-15 07:34 UTC
 * Model: `openai/gpt-oss-20b` · retrieval threshold `0.12` · top-k 3
 * Cases: 9 (from `data/eval_cases.json`; expected labels are never sent to the provider)
 
@@ -12,30 +12,30 @@
 | Required citation coverage | **100.0%** |
 | Outcome (draft / manual_review) accuracy | **100.0%** |
 | Supported-claim pass rate (heuristic) | **100.0%** |
-| Latency median / max | 866 ms / 2301 ms |
+| Latency median / max | 1096 ms / 2066 ms |
 
 ## Expected vs. actual
 
 | ID | Subject | Expected | Actual | Citations (exp → act) | Outcome (exp → act) | Latency | Cat | Cite | Out | Claims |
 |---|---|---|---|---|---|---|---|---|---|---|
-| E01 | Tracking link | `shipping` | `shipping` | P01 → P01 | draft → draft | 2301 ms | ✅ | ✅ | ✅ | ✅ |
-| E02 | Tracking stalled | `shipping` | `shipping` | P01 → P01 | draft → draft | 803 ms | ✅ | ✅ | ✅ | ✅ |
-| E03 | Return request | `returns` | `returns` | P02 → P02 | draft → draft | 768 ms | ✅ | ✅ | ✅ | ✅ |
-| E04 | Late return | `returns` | `returns` | P02 → P02 | draft → draft | 1193 ms | ✅ | ✅ | ✅ | ✅ |
-| E05 | Refund status | `refund` | `refund` | P03 → P03 | draft → draft | 866 ms | ✅ | ✅ | ✅ | ✅ |
-| E06 | Update shipping address | `address_change` | `address_change` | P04 → P04 | draft → draft | 892 ms | ✅ | ✅ | ✅ | ✅ |
-| E07 | Damaged item | `damaged_item` | `damaged_item` | P05 → P05 | manual_review → manual_review | 805 ms | ✅ | ✅ | ✅ | ✅ |
+| E01 | Tracking link | `shipping` | `shipping` | P01 → P01 | draft → draft | 2066 ms | ✅ | ✅ | ✅ | ✅ |
+| E02 | Tracking stalled | `shipping` | `shipping` | P01 → P01 | draft → draft | 1505 ms | ✅ | ✅ | ✅ | ✅ |
+| E03 | Return request | `returns` | `returns` | P02 → P02 | draft → draft | 986 ms | ✅ | ✅ | ✅ | ✅ |
+| E04 | Late return | `returns` | `returns` | P02 → P02 | draft → draft | 1099 ms | ✅ | ✅ | ✅ | ✅ |
+| E05 | Refund status | `refund` | `refund` | P03 → P03 | draft → draft | 953 ms | ✅ | ✅ | ✅ | ✅ |
+| E06 | Update shipping address | `address_change` | `address_change` | P04 → P04 | draft → draft | 904 ms | ✅ | ✅ | ✅ | ✅ |
+| E07 | Damaged item | `damaged_item` | `damaged_item` | P05 → P05 | manual_review → manual_review | 1096 ms | ✅ | ✅ | ✅ | ✅ |
 | E08 | Discount codes | `other` | `other` | none → none | manual_review → manual_review | 0 ms | ✅ | ✅ | ✅ | ✅ |
-| E09 | Return request | `returns` | `returns` | P02 → P02 | draft → draft | 1206 ms | ✅ | ✅ | ✅ | ✅ |
+| E09 | Return request | `returns` | `returns` | P02 → P02 | draft → draft | 1175 ms | ✅ | ✅ | ✅ | ✅ |
 
 ## Generated drafts / reasons
 
-* **E01 Tracking link** — You can track your order using the tracking link included in the shipping confirmation email. If you haven’t seen any updates after 5 business days, please let us know your order number so we can investigate further.
-* **E02 Tracking stalled** — Thank you for reaching out. I see that your order hasn't had a tracking update for more than 5 business days. Could you please provide your order number so we can check the status and, if needed, forward the issue to our delivery team? Thank you for your patience.
-* **E03 Return request** — Thank you for reaching out. To process your return, could you please provide your order number and the exact delivery date? Once we have that information, we can confirm your eligibility and guide you through the return steps.
-* **E04 Late return** — I’m sorry, but returns must be requested within 14 calendar days of delivery. Since your item was delivered 20 days ago, we can’t accept a return. Could you please provide your order number and the delivery date so we can review your case?
-* **E05 Refund status** — Thank you for reaching out. Since your return passed inspection yesterday, the refund will be initiated within 5 business days. It may take up to 7 additional business days for the amount to appear in your bank account. Could you please provide your order number so we can confirm the status?
-* **E06 Update shipping address** — Thank you for reaching out. To check if your order is still in a stage where the address can be updated, could you please provide your order number? If the order has already been packed, we won't be able to change the shipping address.
-* **E07 Damaged item** — _(no draft)_ — reason: Missing order number and photo of the damaged item.
+* **E01 Tracking link** — You can track your shipped order by clicking the tracking link in the shipping confirmation email we sent you. If you haven’t received that email, let us know your order number and we can resend it.
+* **E02 Tracking stalled** — According to our Order Tracking policy, if a shipped order has no tracking update for 5 business days after dispatch, we need to ask for the order number and then we will contact the delivery team. You mentioned no update for 6 business days, which meets that condition. Could you please provide your order number so we can investigate and contact the delivery team?
+* **E03 Return request** — A return request can be made within 14 calendar days of delivery for an unused item in original packaging. Your item was delivered 10 days ago and is unopened, so it is within the 14‑day window. Could you please provide your order number and the exact delivery date?
+* **E04 Late return** — Return requests must be made within 14 calendar days of delivery for an unused item in original packaging. Since you mentioned the item was delivered 20 days ago, the return window has passed. To proceed, could you please provide your order number and the exact delivery date?
+* **E05 Refund status** — According to our Refund Timing policy, an approved refund is initiated within 5 business days after the return passes inspection, and the bank may take up to 7 additional business days to post it. Since your return passed inspection yesterday, the refund should be initiated within the next 5 business days and posted within 7 business days after that. Could you please provide your order number so we can confirm the status? _[ok (succeeded after retry: 502)]_
+* **E06 Update shipping address** — According to our Address Changes policy, a shipping address can only be changed before the order is packed. Since you mentioned the order is already packed, we cannot change the address. If you would like us to confirm the status, please provide your order number.
+* **E07 Damaged item** — _(no draft)_ — reason: Policy requires order number and photo; missing info.
 * **E08 Discount codes** — _(no draft)_ — reason: No policy passage reached the retrieval threshold (0.12); a human must handle this request.
-* **E09 Return request** — Thank you for reaching out. We can accept a return for an unused item in its original packaging within 14 calendar days of delivery. Could you please provide your order number and the delivery date so we can proceed?
+* **E09 Return request** — According to our return policy, you can return an unused item within 14 calendar days of delivery, provided it is in its original packaging. To proceed, could you please provide your order number and the exact delivery date?

@@ -179,13 +179,13 @@ Every successful change increments `revision`.
 |---|---|---|---|---|
 | mock | 100 % (9/9) | 100 % | 100 % | 100 % |
 | mock, 18 realistic tickets (`python -m scripts.realistic_test`) | 18/18 (first run 15/18, see ANALYSIS.md) | – | 18/18 | 18/18 |
-| **groq** `openai/gpt-oss-20b`, 9 benchmark cases | **100 % (9/9)** | **100 %** | **100 %** | **100 %** (median 866 ms, max 2.3 s) |
+| **groq** `openai/gpt-oss-20b`, 9 benchmark cases | **100 % (9/9)** | **100 %** | **100 %** | **100 %** (median 1.1 s, max 2.1 s; 1 retry after a 502) |
 | **groq**, 18 realistic tickets (`python -m scripts.realistic_test --reuse --delay 5`) | **18/18** | – | **18/18** | **18/18** |
 
 Full tables: [`results_mock.md`](evaluation/results_mock.md), [`results_groq.md`](evaluation/results_groq.md), [`results_realistic_mock.md`](evaluation/results_realistic_mock.md), [`results_realistic_groq.md`](evaluation/results_realistic_groq.md).
 On the Groq Free Plan, firing generations ~3 s apart triggered **429** on 6 of the 18 realistic tickets. The app kept each ticket in `new` and showed a retry message; `--reuse` then retried only those tickets, waiting for `Retry-After`.
 The investigation of the threshold and the weak cases is in [`evaluation/ANALYSIS.md`](evaluation/ANALYSIS.md).
-Key finding: E07 *Damaged item* is retrieved only because of its subject line. The message words "bottle arrived cracked" match no policy at all.
+Prompt v2 fixed the E03 gap: drafts now state the policy conditions before asking for details. Key retrieval finding: E07 *Damaged item* is retrieved only because of its subject line. The message words "bottle arrived cracked" match no policy at all.
 
 ---
 

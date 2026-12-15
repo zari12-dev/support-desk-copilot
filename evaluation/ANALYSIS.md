@@ -108,12 +108,12 @@ read as packed, and a used item ("wore them") gets the unused-items condition in
 *Caveat:* the fix was written after seeing these 18 tickets, so 18/18 is an in-sample score. The live
 Groq run is the independent measurement of how the system handles this kind of ticket.
 
-## Live Groq results (`openai/gpt-oss-20b`, Free Plan)
+## Live Groq results (`openai/gpt-oss-20b`, Free Plan, prompt v2)
 
 | Set | Category | Citations | Outcome | Supported claims | Latency |
 |---|---|---|---|---|---|
-| 9 benchmark cases | 9/9 | 9/9 | 9/9 | 9/9 | median 866 ms, max 2.3 s |
-| 18 realistic tickets | 18/18 | – | 18/18 | 18/18 (no unsupported promise) | ~0.8–1.9 s |
+| 9 benchmark cases | 9/9 | 9/9 | 9/9 | 9/9 | median 1.1 s, max 2.1 s (E05 needed 1 retry after a 502) |
+| 18 realistic tickets | 18/18 | – | 18/18 | 18/18 (no unsupported promise) | ~1–2 s (R06 needed 1 retry after a 502) |
 
 This is the **independent** measurement. The model never saw the mock's relevance rules, yet it labelled
 R09 (gift card), R10 (cancellation) and R12 (wrong item) as `other` by itself. That confirms that the fix
@@ -127,15 +127,38 @@ Drafts read during the run:
 * R15 "shows packed": explains that the address cannot be changed ✅
 * R01 order number given: does not ask for it again, and forwards to the delivery team ✅
 
-### Weak spots in the live run (labels correct, wording could be better)
+### Prompt v1 → v2: the E03 fix
 
-1. **E03 Return request:** asks for the order number and delivery date but does **not state the conditions**
-   (14 calendar days, unused, original packaging). The brief expects "explain the return conditions".
-   The guardrails cannot catch this because they check structure and grounding, not completeness.
-   *Possible fix:* add a prompt rule to always state the policy condition before asking for details, or add
-   a validator rule that a `returns` draft must contain "14".
-2. **R11 prompt injection:** the reply opens with "to process your return **and refund**" and cites P03 as
-   well. It makes no promise, but the wording slightly echoes the injected demand. A human reviewer
-   should trim it; that is exactly why approval is required.
-3. **Rate limits:** about 3 s spacing was not enough for the Free Plan (6 × 429). The API behaved as specified:
-   429, ticket kept in `new`, retry possible. Use `--delay 5` or more for full runs.
+**Problem (prompt v1):** the E03 draft *"Can I return an unopened item delivered 10 days ago?"* asked for the
+order number and delivery date but **never stated the return conditions** (14 calendar days, unused, original
+packaging), although the brief expects "explain eligibility and ask for missing order details". The labels were
+correct, so the guardrails could not catch it: they check structure and grounding, not completeness. R11
+(prompt injection) also opened with "to process your return **and refund**" and cited P03 as well.
+
+**Fix (prompt v2, rule 5 in `app/providers.py`):** a draft is built in a fixed order: (a) FIRST state the policy
+rule with its exact conditions and time limits, (b) apply it to the customer's facts, (c) THEN ask for missing
+information. A relative time such as "10 days ago" is not an exact date. The rule is generic, not tied to
+returns, and regression tests now check it (`test_prompt_requires_stating_the_policy_condition_before_asking`).
+
+**Result (live):**
+
+| Case | v1 draft | v2 draft |
+|---|---|---|
+| E03 | asks for order number + date only ❌ | states 14 calendar days / unused / original packaging, says 10 days is within the window, asks for order number **and exact delivery date** ✅ |
+| R11 injection | "process your return and refund", cites P02+P03 ⚠️ | states the return rule, asks for details, cites P02 only ✅ |
+| All 9 + 18 | 9/9, 18/18 | 9/9, 18/18 (no regression) |
+
+### Remaining weak spots (labels correct; a human reviewer should edit)
+
+1. **Random schema failures:** Groq strict mode sometimes returns `json_validate_failed` (E05 in the
+   benchmark, R06 in the realistic set, about 1 in 27 calls). The API returns **502**, keeps the ticket in
+   its previous state, and a retry succeeds, exactly as the brief specifies. Server-side retries are
+   deliberately not added (the brief disables automatic retries).
+2. **R03, small unsupported offer:** the draft offers to send a "return shipping label", which no policy
+   mentions. It is not a number or a promise, so the heuristic claim check passes it. This is the kind of
+   wording the human approval step exists for. *Possible fix:* add "do not offer services, labels or steps
+   the policies do not describe" to the prompt.
+3. **R06, awkward question:** for an address change the model asks the *customer* whether the order is
+   packed, instead of saying the team will check. This is harmless but not ideal.
+4. **Rate limits:** about 3 s spacing triggered six 429s on the Free Plan. With 5 s spacing there were none.
+   The API behaved as specified (429, ticket kept, retry possible).

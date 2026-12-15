@@ -290,3 +290,17 @@ def test_packed_wording_and_used_item_are_recognised(client, make_ticket):
     t = make_ticket(subject="Want to return shoes", message="They arrived 3 weeks ago and I wore them once outside.")
     reply = client.post(f"/api/tickets/{t['id']}/generate", json={"revision": 1}).json()["analysis"]["draft_reply"]
     assert "only unused items" in reply
+
+
+def test_prompt_requires_stating_the_policy_condition_before_asking():
+    """E03 regression: live drafts asked for details without explaining the return conditions."""
+    rule = SYSTEM_PROMPT.split("5. A draft_reply", 1)[1].split("6.", 1)[0]
+    assert "FIRST state the policy rule" in rule and "conditions" in rule and "time limits" in rule
+    assert rule.index("FIRST state") < rule.index("THEN ask")
+
+
+def test_mock_return_draft_states_conditions_before_asking(client, make_ticket):
+    t = make_ticket(subject="Return request", message="Can I return an unopened item delivered 10 days ago?")
+    reply = client.post(f"/api/tickets/{t['id']}/generate", json={"revision": 1}).json()["analysis"]["draft_reply"]
+    assert "14 calendar days" in reply and "unused" in reply
+    assert reply.index("14 calendar days") < reply.index("order number")

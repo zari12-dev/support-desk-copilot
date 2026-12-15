@@ -68,8 +68,14 @@ Rules:
    - damaged_item: ALWAYS "manual_review", cite P05, leave draft_reply empty, and never promise a replacement or refund.
    - other: ALWAYS "manual_review" with an empty citation_ids list and an empty draft_reply.
    - manual_review: draft_reply MUST be the empty string "".
-5. A draft_reply is a polite, concise customer-facing message (10-1500 characters) that applies the policy and
-   asks for any information the policy requires that the customer has not given (e.g. order number, delivery date).
+5. A draft_reply is a polite, concise customer-facing message (10-1500 characters) built in this order:
+   a) FIRST state the policy rule that answers the question in plain words, including its specific conditions
+      and time limits exactly as the policy gives them (for example the number of days and the item condition).
+      Never skip this step, even when you also need more information from the customer.
+   b) Apply the rule to the customer's situation when the ticket gives enough facts.
+   c) THEN ask for any information the policy requires that the customer has not given
+      (e.g. order number, delivery date). A relative time such as "10 days ago" or "last week" is NOT an
+      exact date: if the policy needs a date, still ask for the exact date.
 6. "citation_ids" lists the id of EVERY supplied policy you relied on, and only supplied ids.
    For a draft, at least one cited policy must have the same category you chose.
 7. "summary" (one sentence about the customer's request) and "reason" (why this recommendation, naming any

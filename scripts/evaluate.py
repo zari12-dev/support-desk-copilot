@@ -24,7 +24,7 @@ sys.path.insert(0, str(ROOT))
 from app.config import DATA_DIR, load_settings  # noqa: E402
 from app.generation import GenerationService  # noqa: E402
 from app.main import build_provider  # noqa: E402
-from app.providers import ProviderError, ProviderRateLimited  # noqa: E402
+from app.providers import InvalidOutput, ProviderError, ProviderRateLimited  # noqa: E402
 from app.retrieval import PolicyRetriever, load_policies  # noqa: E402
 
 OUT_DIR = ROOT / "evaluation"
@@ -65,7 +65,8 @@ def run(mode: str, delay: float) -> Path:
         ticket = {"id": i, "subject": case["subject"], "message": case["message"]}
         started = time.perf_counter()
         error, analysis = "", None
-        for attempt in range(2):
+        retried = []  # failures before the final attempt, reported in the notes (like an agent clicking Retry)
+        for attempt in range(3):
             try:
                 analysis = service.analyze(ticket)
                 break
@@ -74,6 +75,14 @@ def run(mode: str, delay: float) -> Path:
                 print(f"  {case['id']}: rate limited, waiting {wait:.0f}s", file=sys.stderr)
                 time.sleep(wait)
                 error = "rate_limited"
+                retried.append("429")
+            except InvalidOutput as exc:
+                error = f"{exc.category}: {exc}"
+                retried.append("502")
+                print(f"  {case['id']}: invalid output (502), retrying once", file=sys.stderr)
+                if retried.count("502") > 1:
+                    break
+                time.sleep(delay)
             except ProviderError as exc:
                 error = f"{exc.category}: {exc}"
                 break
@@ -98,7 +107,7 @@ def run(mode: str, delay: float) -> Path:
                                 and (case["expected_citations"] or not analysis.citation_ids),
                 "outcome_ok": analysis.recommendation == case["expected_outcome"],
                 "supported_ok": sup_ok,
-                "notes": sup_note,
+                "notes": sup_note + (f" (succeeded after retry: {', '.join(retried)})" if retried else ""),
                 "draft_reply": analysis.draft_reply.replace("\n", " "),
                 "reason": analysis.reason,
             })
@@ -171,6 +180,8 @@ def _write(rows, mode, model, threshold) -> Path:
     md += ["", "## Generated drafts / reasons", ""]
     for r in rows:
         text = r.get("draft_reply") or f"_(no draft)_ — reason: {r.get('reason') or r['notes']}"
+        if "retry" in r["notes"]:
+            text += f" _[{r['notes']}]_"
         md.append(f"* **{r['id']} {r['subject']}** — {text}")
     md_path = OUT_DIR / f"results_{mode}.md"
     md_path.write_text("\n".join(md) + "\n", encoding="utf-8")
